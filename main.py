@@ -1,11 +1,16 @@
 import re
+from pathlib import Path
 
 # Each skill, with the different ways people write it
 SKILLS = {
     "python": ["python"],
-    "sql": ["sql"],
+    "java": ["java"],
+    "sql": ["sql", "mysql"],
     "excel": ["excel"],
-    "git": ["git"],
+    "git": ["git", "github"],
+    "html": ["html"],
+    "css": ["css"],
+    "javascript": ["javascript", "js"],
     "power bi": ["power bi", "powerbi"],
     "machine learning": ["machine learning", "ml"],
 }
@@ -20,14 +25,21 @@ def find_skills(text):
                 found.add(skill)
     return found
 
-resume = "I know Python, SQL, Excel and Git."
-job = "We need Python, SQL, Power BI and ML."
+def read_file(name):
+    path = Path(__file__).parent / name
+    return path.read_text(encoding="utf-8-sig", errors="ignore")
 
-resume_skills = find_skills(resume)
-job_skills = find_skills(job)
+resume_skills = find_skills(read_file("resume.txt"))
+job_skills = find_skills(read_file("job.txt"))
 
 matched = resume_skills & job_skills   # in both
 missing = job_skills - resume_skills   # only in the job
 
 print("Matched:", sorted(matched))
 print("Missing:", sorted(missing))
+
+if job_skills:
+    score = round(len(matched) / len(job_skills) * 100)
+    print(f"Match score: {score}%")
+else:
+    print("No known skills found in the job description.")

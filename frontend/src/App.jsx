@@ -61,6 +61,19 @@ export default function App() {
           <h2>Match score: {result.score}%</h2>
           <p><b>Matched:</b> {result.matched.join(', ') || 'None'}</p>
           <p><b>Missing:</b> {result.missing.join(', ') || 'None'}</p>
+
+          {result.missing.length > 0 && (
+            <>
+              <h3>What to learn</h3>
+              <ul>
+                {result.missing.map((skill) => (
+                  <li key={skill}>
+                    {skill}: <a href={result.links[skill]} target="_blank" rel="noreferrer">Start learning</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
       )}
     </main>

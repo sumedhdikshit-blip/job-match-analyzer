@@ -1,7 +1,8 @@
 import re
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from pypdf import PdfReader
 
 SKILLS = {
     "python": ["python"],
@@ -49,3 +50,12 @@ def analyze(data: AnalyzeRequest):
     missing = job_skills - resume_skills
     score = round(len(matched) / len(job_skills) * 100) if job_skills else 0
     return {"score": score, "matched": sorted(matched), "missing": sorted(missing)}
+
+@app.post("/extract")
+def extract(file: UploadFile):
+    try:
+        reader = PdfReader(file.file)
+        text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    except Exception:
+        raise HTTPException(400, "Could not read this PDF")
+    return {"text": text}

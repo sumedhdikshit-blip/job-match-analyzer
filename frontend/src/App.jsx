@@ -6,6 +6,24 @@ export default function App() {
   const [result, setResult] = useState(null)
   const [message, setMessage] = useState('')
 
+  async function uploadResume(e) {
+    const file = e.target.files[0]
+    if (!file) return
+    setResult(null)
+    setMessage('Reading PDF...')
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const response = await fetch('http://localhost:8000/extract', { method: 'POST', body })
+      if (!response.ok) throw new Error()
+      const data = await response.json()
+      setResume(data.text)
+      setMessage(data.text.trim() ? '' : 'No text found. Scanned PDFs will not work yet.')
+    } catch {
+      setMessage('Could not read the PDF. Is the backend running?')
+    }
+  }
+
   async function analyze() {
     setResult(null)
     setMessage('Analyzing...')
@@ -28,6 +46,7 @@ export default function App() {
       <h1>AI-Powered Job Match & Skill-Gap Analyzer</h1>
 
       <label>Your resume</label>
+      <input type="file" accept=".pdf" onChange={uploadResume} />
       <textarea value={resume} onChange={(e) => setResume(e.target.value)} />
 
       <label>Job description</label>
